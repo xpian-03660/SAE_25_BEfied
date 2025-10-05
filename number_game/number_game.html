@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Number Guessing Game</title>
+
+    <!-- Fonts & Tailwind -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#F4C753",
+              "background-light": "#f8f7f6",
+              "background-dark": "#221d10",
+              "pale-orange": "#FFF3E0"
+            },
+            fontFamily: {
+              display: "Plus Jakarta Sans"
+            },
+            borderRadius: {
+              DEFAULT: "0.5rem",
+              lg: "1rem",
+              xl: "1.5rem",
+              full: "9999px"
+            }
+          }
+        }
+      };
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  </head>
+
+  <body
+    class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200"
+  >
+    <div class="flex flex-col min-h-screen">
+      <!-- Header -->
+      <header class="border-b border-gray-200 dark:border-gray-700">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-start h-16">
+            <div class="flex items-center gap-3">
+              <div class="bg-primary text-white p-2 rounded-lg">
+                <span class="material-symbols-outlined">tag</span>
+              </div>
+              <h1 class="text-xl font-bold text-gray-900 dark:text-white">
+                Number Game
+              </h1>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Game Section -->
+      <main
+        class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-pale-orange dark:bg-pale-orange/10"
+      >
+        <div class="w-full max-w-md relative">
+          <!-- Reset Icon Button -->
+          <button
+            id="reset-btn"
+            class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 dark:hover:text-white transition"
+            title="Reset Game"
+          >
+            <span class="material-symbols-outlined text-2xl">refresh</span>
+          </button>
+
+          <!-- Game Card -->
+          <div
+            class="bg-white dark:bg-background-dark/80 p-8 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700"
+          >
+            <div class="text-center mb-8">
+              <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white">
+                Guess the Number
+              </h2>
+              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                I'm thinking of a number between 1 and 100.
+              </p>
+            </div>
+
+            <!-- Guess Input and Button -->
+            <div class="space-y-6">
+              <div class="space-y-4">
+                <label class="sr-only" for="guess-input">Enter your guess</label>
+                <input
+                  class="w-full px-4 py-3 bg-background-light dark:bg-background-dark border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-primary focus:border-primary focus:outline-none text-center text-lg"
+                  id="guess-input"
+                  placeholder="Enter your guess"
+                  type="text"
+                />
+                <button
+                  id="guess-btn"
+                  class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+                >
+                  Guess
+                </button>
+              </div>
+
+              <!-- Feedback & Attempts -->
+              <div class="text-center space-y-2">
+                <p class="text-base text-gray-600 dark:text-gray-400" id="hint">
+                  Good luck!
+                </p>
+                <p
+                  class="text-sm text-gray-500 dark:text-gray-500"
+                  id="attempts"
+                >
+                  You have 10 attempts.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- JavaScript Game Logic -->
+    <script>
+      // Initial game state
+      let answer = Math.floor(Math.random() * 100) + 1;
+      let attempts = 10;
+      let guessCount = 0;
+
+      // DOM elements
+      const input = document.getElementById("guess-input");
+      const guessBtn = document.getElementById("guess-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const hint = document.getElementById("hint");
+      const attemptsDisplay = document.getElementById("attempts");
+
+      /**
+       * Confetti animation
+       */
+      function celebrate() {
+        confetti({
+          particleCount: 150,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      }
+
+      /**
+       * Display feedback message
+       */
+      function showMessage(message, disable = false) {
+        hint.textContent = message;
+        if (disable) {
+          input.disabled = true;
+          guessBtn.disabled = true;
+          guessBtn.textContent = "Game Over";
+        }
+      }
+
+      /**
+       * Reset game
+       */
+      function resetGame() {
+        answer = Math.floor(Math.random() * 100) + 1;
+        attempts = 10;
+        guessCount = 0;
+        input.disabled = false;
+        guessBtn.disabled = false;
+        input.value = "";
+        guessBtn.textContent = "Guess";
+        hint.textContent = "Good luck!";
+        attemptsDisplay.textContent = "You have 10 attempts.";
+      }
+
+      /**
+       * Handle user guess
+       */
+      function handleGuess() {
+        const userInput = input.value.trim();
+        let number;
+
+        try {
+          number = parseInt(userInput);
+
+          if (isNaN(number)) {
+            const floatVal = parseFloat(userInput);
+            if (!isNaN(floatVal)) {
+              showMessage("Only whole numbers allowed.");
+            } else {
+              showMessage("Please enter a number.");
+            }
+            return;
+          }
+
+          guessCount++;
+          attempts--;
+          attemptsDisplay.textContent = `You have ${attempts} attempt${attempts !== 1 ? "s" : ""}.`;
+
+          if (number < 1 || number > 100) {
+            showMessage("Out of range!");
+            return;
+          }
+
+          const diff = Math.abs(number - answer);
+
+          if (number === answer) {
+            showMessage(`🎉 Correct! You got it in ${guessCount} attempt${guessCount > 1 ? "s" : ""}!`);
+            input.disabled = true;
+            guessBtn.disabled = true;
+            guessBtn.textContent = "You Win!";
+            celebrate(); // 🎉 Trigger confetti
+          } else if (diff === 1) {
+            showMessage("Almost there!");
+          } else if (number < answer) {
+            showMessage("Too low!");
+          } else {
+            showMessage("Too high!");
+          }
+
+          if (attempts <= 0 && number !== answer) {
+            showMessage(`😞 Game over! The number was ${answer}.`, true);
+          }
+        } catch (e) {
+          showMessage("Please enter a number.");
+        }
+      }
+
+      // Events
+      guessBtn.addEventListener("click", handleGuess);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          handleGuess();
+        }
+      });
+      resetBtn.addEventListener("click", resetGame);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <!-- ============================
+       FONT IMPORTS
+       ----------------------------
+       - Inter: Primary display font
+       - Noto Sans: Secondary font
+       - Material Symbols: Icon font for UI icons
+       ============================ -->
+  <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect" />
+  <link as="style"
+    href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+    onload="this.rel='stylesheet'" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+  <!-- ============================
+       TAILWINDCSS SETUP
+       ----------------------------
+       - Using CDN version with forms and container-queries plugins
+       - Custom configuration:
+           - Dark mode enabled
+           - Extended colors, fonts, and border-radius
+       ============================ -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#607AFB",
+            "background-light": "#f5f6f8",
+            "background-dark": "#0f1323",
+          },
+          fontFamily: { display: "Inter" },
+          borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+        },
+      },
+    };
+  </script>
+
+  <title>File Organizer</title>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-800 dark:text-slate-200">
+  <!-- ============================
+       MAIN WRAPPER
+       ----------------------------
+       Purpose: Full-page container for the app
+       Algorithm: Flex column layout to center content vertically
+       ============================ -->
+  <div class="flex h-full min-h-screen w-full flex-col">
+
+    <!-- ============================
+         MAIN CONTENT
+         ----------------------------
+         Purpose: Center the organizer card
+         Algorithm: Flex layout to horizontally and vertically center
+         ============================ -->
+    <main class="flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-8">
+
+      <!-- ============================
+           ORGANIZER CARD
+           ----------------------------
+           Purpose: Contains directory input, file type display, status, progress, and summary
+           UI Notes:
+           - Rounded corners
+           - Shadow for elevation
+           - Semi-transparent background
+           ============================ -->
+      <div class="w-full max-w-2xl rounded-xl bg-white/50 dark:bg-black/20 p-6 sm:p-8 shadow-lg">
+
+        <!-- ============================
+             HEADER SECTION
+             ----------------------------
+             Purpose: Display app title and instruction
+             Terms:
+             - File Organizer: App that organizes files into categories
+             ============================ -->
+        <div class="text-center">
+          <h1 class="text-3xl font-bold text-slate-900 dark:text-white">File Organizer</h1>
+          <p class="mt-2 text-slate-600 dark:text-slate-400">
+            Enter the full folder path to start organizing your files.
+          </p>
+        </div>
+
+        <!-- ============================
+             BODY CONTENT
+             ----------------------------
+             Purpose: Organize sections for inputs, file types, status, progress, and summary
+             ============================ -->
+        <div class="mt-8 space-y-6">
+
+          <!-- ============================
+               DIRECTORY INPUT
+               ----------------------------
+               Purpose: User types folder path to organize
+               Terms:
+               - Directory: Target folder where files reside
+               Algorithm:
+               - If empty, defaults to "Downloads"
+               - Placeholder shows example path
+               ============================ -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300" for="directory">Directory</label>
+            <input id="directory" name="directory" type="text"
+              class="mt-1 block w-full rounded-lg border-slate-300 dark:border-slate-600 bg-background-light dark:bg-background-dark pl-3 py-2 focus:border-primary focus:ring-primary sm:text-sm"
+              placeholder="C:/Users/USERNAME/Documents/Sample Folder">
+          </div>
+
+          <!-- ============================
+               FILE TYPES DISPLAY
+               ----------------------------
+               Purpose: Show file categories with icons
+               Terms:
+               - Categories: Images, Videos, Documents, Audio, Archives, Data, Others
+               ============================ -->
+          <div>
+            <h3 class="text-lg font-medium text-slate-900 dark:text-white">File Types</h3>
+            <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              <div class="flex items-center space-x-3 rounded-lg bg-slate-100 dark:bg-slate-800 p-3">
+                <span class="material-symbols-outlined text-primary">image</span>
+                <span class="text-sm font-medium">Images</span>
+              </div>
+              <div class="flex items-center space-x-3 rounded-lg bg-slate-100 dark:bg-slate-800 p-3">
+                <span class="material-symbols-outlined text-primary">movie</span>
+                <span class="text-sm font-medium">Videos</span>
+              </div>
+              <div class="flex items-center space-x-3 rounded-lg bg-slate-100 dark:bg-slate-800 p-3">
+                <span class="material-symbols-outlined text-primary">description</span>
+                <span class="text-sm font-medium">Documents</span>
+              </div>
+              <div class="flex items-center space-x-3 rounded-lg bg-slate-100 dark:bg-slate-800 p-3">
+                <span class="material-symbols-outlined text-primary">music_note</span>
+                <span class="text-sm font-medium">Audio</span>
+              </div>
+              <div class="flex items-center space-x-3 rounded-lg bg-slate-100 dark:bg-slate-800 p-3">
+                <span class="material-symbols-outlined text-primary">archive</span>
+                <span class="text-sm font-medium">Archives</span>
+              </div>
+              <div class="flex items-center space-x-3 rounded-lg bg-slate-100 dark:bg-slate-800 p-3">
+                <span class="material-symbols-outlined text-primary">database</span>
+                <span class="text-sm font-medium">Data</span>
+              </div>
+              <div class="flex items-center space-x-3 rounded-lg bg-slate-100 dark:bg-slate-800 p-3">
+                <span class="material-symbols-outlined text-primary">help_outline</span>
+                <span class="text-sm font-medium">Others</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================
+               STATUS & PROGRESS
+               ----------------------------
+               Purpose: Visualize and show textual progress
+               Terms:
+               - Status: Message showing current state
+               - Progress: Percentage completion
+               Algorithm:
+               - Interval timer simulates progress
+               - Completes when backend returns success
+               ============================ -->
+          <div>
+            <h3 class="text-lg font-medium text-slate-900 dark:text-white">Status</h3>
+            <div class="mt-4">
+              <div class="flex justify-between text-sm font-medium text-slate-600 dark:text-slate-400">
+                <p id="statusText">Waiting for action... Defaulting to 'Downloads'.</p>
+                <p id="statusPercent">0%</p>
+              </div>
+              <div class="mt-1 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700">
+                <div id="progressBar" class="h-2 rounded-full bg-primary" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================
+               ACTION BUTTONS
+               ----------------------------
+               Purpose: Trigger organization or reset UI
+               Notes:
+               - Cancel removed
+               - Organize → startOrganizing()
+               - Reset → resetAll()
+               ============================ -->
+          <div class="flex flex-col items-center space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4 mt-4">
+            <button id="organizeBtn" type="button"
+              class="flex w-full items-center justify-center rounded-lg bg-primary px-6 py-3 text-base font-bold text-white shadow-md transition-transform hover:scale-105">Organize</button>
+            <button id="resetBtn" type="button"
+              class="flex w-full items-center justify-center rounded-lg bg-slate-200 dark:bg-slate-700 px-6 py-3 text-base font-bold text-slate-800 dark:text-slate-200 shadow-md transition-colors hover:bg-slate-300 dark:hover:bg-slate-600">Reset</button>
+          </div>
+
+          <!-- ============================
+               SUMMARY BOX
+               ----------------------------
+               Purpose: Show categorized results after organizing
+               Algorithm:
+               - Populated dynamically from backend response
+               - Shows counts per category
+               ============================ -->
+          <div>
+            <h3 class="text-lg font-medium text-slate-900 dark:text-white">Summary</h3>
+            <div id="summaryBox" class="mt-2 rounded-lg bg-slate-100 dark:bg-slate-800 p-4 text-sm text-slate-600 dark:text-slate-300">
+              <p>No actions performed yet.</p>
+            </div>
+          </div>
+
+        </div> <!-- End of body content -->
+      </div> <!-- End of organizer card -->
+    </main>
+  </div>
+
+  <!-- ============================
+       JAVASCRIPT INTERACTIVITY
+       ----------------------------
+       Purpose: Handle frontend logic, progress, and backend communication
+       Terms:
+       - Directory: User input path
+       - Progress: Percentage completion
+       - Summary: Organized files report
+       Algorithms:
+       - startOrganizing: Fetch backend, update progress bar, display summary
+       - resetAll: Reset UI to initial state
+  ============================ -->
+  <script>
+    /**
+     * ============================
+     * File Organizer Frontend
+     * ----------------------------
+     * Purpose:
+     * - Handle directory input
+     * - Communicate with Python backend to organize files
+     * - Animate progress bar
+     * - Display summary dynamically
+     * - Reset interface to default state
+     *
+     * Terms:
+     * - Directory: Folder path where files are located
+     * - Progress: Visual indicator (0-100%) of file organization completion
+     * - Summary: Report of files organized per category
+     * - Default Directory: "Downloads" if no input is provided
+     * ============================ 
+     */
+
+    const directoryInput = document.getElementById("directory");
+    const statusText = document.getElementById("statusText");
+    const statusPercent = document.getElementById("statusPercent");
+    const progressBar = document.getElementById("progressBar");
+    const summaryBox = document.getElementById("summaryBox");
+    const resetBtn = document.getElementById("resetBtn");
+    const organizeBtn = document.getElementById("organizeBtn");
+
+    let progress = 0;      // Tracks progress percentage
+    let interval;          // Stores interval ID for animation
+
+    /**
+     * Function: startOrganizing
+     * -------------------------
+     * Initiates the file organization process when "Organize" is clicked.
+     *
+     * Steps:
+     * 1. Reads user input from directoryInput.
+     * 2. Defaults to "Downloads" if input is empty.
+     * 3. Updates status text to reflect the folder being organized.
+     * 4. Starts progress bar animation incrementally (until backend response).
+     * 5. Sends a POST request to backend (/organize) with JSON payload {directory}.
+     * 6. Waits for backend JSON response containing:
+     *      - status: "completed" or "error"
+     *      - summary: object {category: fileCount}
+     * 7. Updates progress bar to 100% when completed.
+     * 8. Displays a detailed summary of files organized per category.
+     * 9. Handles errors by stopping animation and updating status/summary.
+     */
+    async function startOrganizing() {
+      let dir = directoryInput.value.trim();
+
+      // Step 2: Default to "Downloads" if empty
+      if (!dir) {
+        dir = "Downloads";
+        directoryInput.value = ""; // Keep placeholder visible
+        statusText.textContent = `No folder entered. Defaulting to Downloads.`;
+      } else {
+        statusText.textContent = `Organizing folder: ${dir}...`;
+      }
+
+      progress = 0;
+      summaryBox.innerHTML = "<p>Organizing in progress...</p>";
+
+      // Step 4: Animate progress bar incrementally until backend responds
+      interval = setInterval(() => {
+        if (progress < 95) {
+          progress += 5;
+          statusPercent.textContent = `${progress}%`;
+          progressBar.style.width = `${progress}%`;
+        }
+      }, 500);
+
+      try {
+        // Step 5: Send request to backend
+        const res = await fetch("/organize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ directory: dir }),
+        });
+
+        const data = await res.json();
+        clearInterval(interval); // Stop animation after response
+
+        // Step 6-8: Process response
+        if (data.status === "completed") {
+          progress = 100;
+          statusPercent.textContent = "100%";
+          progressBar.style.width = "100%";
+          statusText.textContent = "Completed!";
+
+          // Only include categories that have files
+          const organizedCategories = Object.entries(data.summary).filter(([_, count]) => count > 0);
+
+          if (organizedCategories.length > 0) {
+            // Calculate total files
+            const totalFiles = organizedCategories.reduce((sum, [_, count]) => sum + count, 0);
+
+            let summaryHTML = `<p>Total files organized: <strong>${totalFiles}</strong></p>`;
+            summaryHTML += "<ul class='list-disc pl-5'>";
+            for (const [category, count] of organizedCategories) {
+              summaryHTML += `<li>${category}: ${count} file${count > 1 ? 's' : ''}</li>`;
+            }
+            summaryHTML += "</ul>";
+            summaryBox.innerHTML = summaryHTML;
+          } else {
+            // Friendly message if nothing to organize
+            summaryBox.innerHTML = "<p>Nothing to organize — time for a coffee break ☕</p>";
+          }
+        }
+      } catch (err) {
+        // Step 9: Handle errors
+        clearInterval(interval);
+        statusText.textContent = "Error";
+        summaryBox.innerHTML = `<p>Failed to connect to backend: ${err.message}</p>`;
+      }
+    }
+
+    /**
+     * Function: resetAll
+     * ------------------
+     * Resets progress, status, summary, and directory input to initial default state.
+     * Mimics the page-load behavior: directory defaults to "Downloads" if left empty.
+     *
+     * Steps:
+     * 1. Stops any ongoing progress bar animation.
+     * 2. Resets progress percentage and progress bar width to 0.
+     * 3. Clears summary box.
+     * 4. Clears directory input field and restores placeholder text.
+     * 5. Resets status message to indicate default waiting state.
+     * 6. Focuses the directory input for convenience.
+     */
+    function resetAll() {
+      clearInterval(interval);                      // Stop any ongoing progress
+      progress = 0;
+      statusPercent.textContent = "0%";             // Reset progress text
+      progressBar.style.width = "0%";               // Reset progress bar
+      summaryBox.innerHTML = "<p>No actions performed yet.</p>"; // Reset summary
+      directoryInput.value = "";                     // Clear input field
+      directoryInput.placeholder = "C:/Users/USERNAME/Documents/Sample Folder"; // Keep placeholder
+      statusText.textContent = "Waiting for action... Defaulting to Downloads."; // Reset status
+      directoryInput.focus();                        // Focus for user convenience
+    }
+
+    // ============================
+    // Event Listeners
+    // ============================
+    organizeBtn.addEventListener("click", startOrganizing);
+    resetBtn.addEventListener("click", resetAll);
+  </script>
+
+</body>
+</html>

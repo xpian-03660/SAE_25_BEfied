@@ -1,0 +1,262 @@
+<!-- 
+    ============================================
+    🌤️ WEATHER APP — FULL DOCUMENTED VERSION
+    ============================================
+    DESCRIPTION:
+        A weather web application that fetches real-time
+        weather data using the OpenWeatherMap API.
+        It includes:
+          - City search and auto-complete suggestions
+          - Weather details (temperature, humidity, wind)
+          - Dynamic weather icon
+          - Reset and Search buttons
+          - Responsive design using TailwindCSS
+
+    MAIN ALGORITHMIC FLOW:
+        1. User enters a city name in the search box.
+        2. App fetches data from OpenWeatherMap API.
+        3. The app displays temperature, humidity, wind speed, and icon.
+        4. If city not found, it alerts the user.
+        5. Autocomplete uses API Ninjas to suggest cities dynamically.
+        6. Reset button clears the fields.
+
+    SOFTWARE & TECHNOLOGY STACK:
+    • HTML5 — for the webpage structure and layout
+    • CSS3 / TailwindCSS — for modern responsive design and UI styling
+    • JavaScript (ES6) — for application logic and DOM manipulation
+    • jQuery (v3.6 or higher) — for AJAX requests and autocomplete functionality
+    • OpenWeatherMap API — provides real-time weather data for any city
+    • API Ninjas City API — provides city name autocomplete suggestions
+
+    API KEYS REQUIRED:
+    • OpenWeatherMap API key → used for fetching live weather data
+    • API Ninjas API key → used for city autocomplete search
+-->
+
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <!-- META: defines character encoding and responsiveness -->
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+
+    <!-- PAGE TITLE -->
+    <title>Weather App</title>
+
+    <!-- GOOGLE FONTS & ICONS -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+
+    <!-- TAILWINDCSS CDN (with forms & container queries plugin) -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- CUSTOM STYLES -->
+    <style type="text/tailwindcss">
+        :root {
+            --primary: #38bdf8;           /* Accent color (sky blue) */
+            --background-dark: #1e293b;   /* Dark background for cards */
+            --border-radius: 1.5rem;      /* Rounded corners for design */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;  /* Clean modern typography */
+        }
+
+        .dark {
+            background-color: #3b82f6;  /* Blue background in dark mode */
+        }
+
+        .weather-card {
+            background-color: var(--background-dark); /* Card color */
+            border-radius: var(--border-radius);
+        }
+    </style>
+</head>
+
+<body class="bg-blue-500 font-display flex items-center justify-center min-h-screen">
+
+    <!-- MAIN WEATHER CARD CONTAINER -->
+    <div class="w-full max-w-sm bg-slate-800 rounded-lg shadow-lg p-8 weather-card">
+        
+        <!-- ================================
+             SEARCH BAR SECTION
+        ================================= -->
+        <div class="relative mb-8">
+            <input 
+                id="city-search"
+                type="text"
+                placeholder="Search for a city..."
+                class="w-full px-4 py-3 text-slate-200 bg-slate-700 border border-slate-600 rounded-full
+                       focus:outline-none focus:ring-2 focus:ring-primary pl-10"
+            />
+            <!-- Search Icon -->
+            <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                search
+            </span>
+
+            <!-- Autocomplete suggestions container -->
+            <ul id="suggestions" class="absolute z-10 w-full bg-slate-700 text-slate-200 mt-1 rounded-md shadow-lg hidden"></ul>
+        </div>
+
+        <!-- ================================
+             WEATHER DISPLAY SECTION
+        ================================= -->
+        <div class="text-center">
+            <!-- Weather icon -->
+            <div class="flex justify-center items-center mb-6">
+                <img 
+                    id="weather-icon"
+                    src="https://openweathermap.org/img/wn/03d@2x.png"
+                    alt="Weather Icon"
+                    class="w-32 h-32"
+                />
+            </div>
+
+            <!-- Temperature display -->
+            <h1 id="temperature" class="text-6xl font-bold text-white mb-2">--°C</h1>
+
+            <!-- City name display -->
+            <p id="city-name" class="text-3xl text-slate-300 mb-8">--</p>
+
+            <!-- Humidity and Wind Speed -->
+            <div class="flex justify-around text-slate-300 mb-8">
+                <!-- Humidity -->
+                <div class="flex items-center space-x-2">
+                    <span class="material-icons text-primary">water_drop</span>
+                    <div>
+                        <p id="humidity" class="font-semibold text-lg">--%</p>
+                        <p class="text-sm">Humidity</p>
+                    </div>
+                </div>
+
+                <!-- Wind Speed -->
+                <div class="flex items-center space-x-2">
+                    <span class="material-icons text-primary">air</span>
+                    <div>
+                        <p id="wind-speed" class="font-semibold text-lg">-- km/h</p>
+                        <p class="text-sm">Wind Speed</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Reset Buttons -->
+            <div class="flex justify-center space-x-4">
+                <button id="search-btn" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-6 rounded-full transition duration-300">
+                    Search
+                </button>
+                <button id="reset-btn" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-6 rounded-full transition duration-300">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================
+         JAVASCRIPT LOGIC SECTION
+    ================================= -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+    // ========== CONSTANTS & API CONFIGURATION ==========
+    const apiKey = "YOUR_API_KEY";  // OpenWeatherMap API key
+    const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+    const searchBtn = document.getElementById("search-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    // ========== WEATHER SEARCH FUNCTIONALITY ==========
+    searchBtn.addEventListener("click", () => {
+        // STEP 1: Get city input value
+        const city = document.getElementById("city-search").value.trim();
+        if (!city) return alert("Please enter a city name."); // Guard clause for empty input
+
+        // STEP 2: Fetch weather data from OpenWeatherMap API
+        fetch(`${apiUrl}${city}&appid=${apiKey}`)
+            .then(res => res.json()) // Convert API response to JSON
+            .then(data => {
+                if (data.cod !== 200) return alert("City not found!"); // Error handling for invalid city
+
+                // STEP 3: Update UI elements with API data
+                document.getElementById("temperature").textContent = `${Math.round(data.main.temp)}°C`;
+                document.getElementById("city-name").textContent = data.name;
+                document.getElementById("humidity").textContent = `${data.main.humidity}%`;
+                document.getElementById("wind-speed").textContent = `${(data.wind.speed * 3.6).toFixed(1)} km/h`; // Convert m/s to km/h
+                document.getElementById("weather-icon").src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+                // Debugging logs (optional)
+                console.log("City:", data.name);
+                console.log("Weather Data:", data.weather);
+            })
+            .catch(err => console.error("Error fetching weather data:", err));
+    });
+
+    // ========== RESET FUNCTIONALITY ==========
+    resetBtn.addEventListener("click", () => {
+        // Reset all displayed data to default
+        document.getElementById("city-search").value = "";
+        document.getElementById("temperature").textContent = "--°C";
+        document.getElementById("city-name").textContent = "--";
+        document.getElementById("humidity").textContent = "--%";
+        document.getElementById("wind-speed").textContent = "-- km/h";
+        document.getElementById("weather-icon").src = "https://openweathermap.org/img/wn/03d@2x.png";
+    });
+
+    // ========== AUTOCOMPLETE FEATURE USING API NINJAS ==========
+    const cityApiKey = 'YOUR_API_KEY'; // API Ninjas key
+    const $input = $('#city-search');
+    const $suggestions = $('<ul id="suggestions" class="absolute z-10 w-full bg-slate-700 text-slate-200 mt-1 rounded-md shadow-lg hidden"></ul>');
+    $input.after($suggestions);
+
+    // Triggered every time user types in input
+    $input.on('input', function() {
+        const query = $(this).val().trim();
+        if (query.length < 2) {
+            $suggestions.empty().hide(); // Hide if input too short
+            return;
+        }
+
+        // AJAX REQUEST to API Ninjas for city autocomplete
+        $.ajax({
+            method: 'GET',
+            url: 'https://api.api-ninjas.com/v1/city?name=' + encodeURIComponent(query),
+            headers: { 'X-Api-Key': cityApiKey },
+            contentType: 'application/json',
+            success: function(result) {
+                $suggestions.empty(); // Clear previous results
+
+                if (result.length === 0) {
+                    $suggestions.hide();
+                    return;
+                }
+
+                // LOOP through result and display suggestions
+                result.forEach(city => {
+                    const $item = $('<li>')
+                        .text(city.name + ', ' + city.country)
+                        .addClass('px-4 py-2 hover:bg-slate-600 cursor-pointer')
+                        .on('click', function() {
+                            $input.val(city.name); // Fill input with clicked city
+                            $suggestions.empty().hide(); // Hide list after selection
+                        });
+                    $suggestions.append($item);
+                });
+
+                $suggestions.show(); // Display the suggestion list
+            },
+            error: function(jqXHR) {
+                console.error('Autocomplete Error:', jqXHR.responseText);
+            }
+        });
+    });
+
+    // Hide suggestions if user clicks outside the search box
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('#city-search, #suggestions').length) {
+            $suggestions.empty().hide();
+        }
+    });
+
+    </script>
+
+</body>
+</html>

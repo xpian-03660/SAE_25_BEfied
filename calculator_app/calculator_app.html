@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+
+  <!-- Google Fonts (Roboto) -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  
+  <!-- Google Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FFA500",
+            "background-light": "#FF8C00",
+            "background-dark": "#FFA500",
+          },
+          fontFamily: {
+            display: ["Roboto", "sans-serif"],
+          },
+          borderRadius: {
+            'xl': '1.5rem',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .btn {
+      @apply w-20 h-20 rounded-full text-3xl font-light flex items-center justify-center transition-colors duration-200;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display flex items-center justify-center min-h-screen">
+
+  <div class="bg-black p-6 rounded-[2.5rem] shadow-2xl max-w-sm w-full mx-4">
+    
+    <div class="text-right mb-8 h-28 flex flex-col justify-end">
+      <div class="text-gray-400 text-3xl mb-1" id="expression"></div>
+      <div id="result" class="text-white font-light tracking-tight overflow-x-auto whitespace-nowrap scrollbar-hide text-7xl transition-all duration-200 ease-in-out">0</div>
+    </div>
+
+    <div class="grid grid-cols-4 gap-4">
+      <button class="btn bg-gray-700 hover:bg-gray-600 text-white">AC</button>
+      <button class="btn bg-gray-700 hover:bg-gray-600 text-white">+/-</button>
+      <button class="btn bg-gray-700 hover:bg-gray-600 text-white">%</button>
+      <button class="btn bg-primary hover:bg-orange-600 text-white text-4xl">÷</button>
+
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">7</button>
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">8</button>
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">9</button>
+      <button class="btn bg-primary hover:bg-orange-600 text-white text-4xl">×</button>
+
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">4</button>
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">5</button>
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">6</button>
+      <button class="btn bg-primary hover:bg-orange-600 text-white text-4xl">-</button>
+
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">1</button>
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">2</button>
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">3</button>
+      <button class="btn bg-primary hover:bg-orange-600 text-white text-4xl">+</button>
+
+      <button class="btn bg-red-600 hover:bg-red-500 text-white text-2xl">⌫</button>
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">0</button>
+      <button class="btn bg-gray-800 hover:bg-gray-700 text-white">.</button>
+      <button class="btn bg-primary hover:bg-orange-600 text-white text-4xl">=</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const buttons = document.querySelectorAll(".btn");
+      const expressionEl = document.getElementById("expression");
+      const resultEl = document.getElementById("result");
+
+      let expression = "";
+      let currentInputRaw = "0";  // raw number string without commas, used internally
+      let resultDisplayed = false;
+
+      // Format number with commas for display
+      const formatNumber = (numStr) => {
+        if (numStr === "Error" || numStr === "Overflow") return numStr;
+        if (numStr === "") return "0";
+
+        let negative = false;
+        let n = numStr;
+        if (n.startsWith("-")) {
+          negative = true;
+          n = n.slice(1);
+        }
+
+        const parts = n.split(".");
+        const integerPart = parts[0];
+        const decimalPart = parts[1] || "";
+
+        const intFormatted = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+        const formatted = decimalPart ? `${intFormatted}.${decimalPart}` : intFormatted;
+
+        return negative ? "-" + formatted : formatted;
+      };
+
+      const updateDisplay = () => {
+        expressionEl.textContent = expression;
+
+        const formatted = formatNumber(currentInputRaw);
+        resultEl.textContent = formatted;
+
+        // Calculate length ignoring minus sign and decimal point
+        const length = currentInputRaw.replace(/[-.]/g, "").length;
+
+        // Dynamically adjust font size based on length
+        if (length <= 10) {
+          resultEl.classList.remove("text-6xl", "text-5xl", "text-4xl", "text-3xl");
+          resultEl.classList.add("text-7xl");
+        } else if (length <= 15) {
+          resultEl.classList.remove("text-7xl", "text-5xl", "text-4xl", "text-3xl");
+          resultEl.classList.add("text-6xl");
+        } else if (length <= 20) {
+          resultEl.classList.remove("text-7xl", "text-6xl", "text-4xl", "text-3xl");
+          resultEl.classList.add("text-5xl");
+        } else if (length <= 25) {
+          resultEl.classList.remove("text-7xl", "text-6xl", "text-5xl", "text-3xl");
+          resultEl.classList.add("text-4xl");
+        } else {
+          resultEl.classList.remove("text-7xl", "text-6xl", "text-5xl", "text-4xl");
+          resultEl.classList.add("text-3xl");
+        }
+
+        // Scroll to the right end to show latest digits for long numbers
+        resultEl.scrollLeft = resultEl.scrollWidth;
+      };
+
+      const evaluateExpression = () => {
+        try {
+          const safeExpr = expression.replace(/×/g, "*").replace(/÷/g, "/");
+          const evaluated = eval(safeExpr);
+
+          if (!isFinite(evaluated)) {
+            currentInputRaw = "Overflow";
+            expression = "";
+            resultDisplayed = true;
+            updateDisplay();
+            return;
+          }
+
+          currentInputRaw = evaluated.toString();
+          expression = "";
+          resultDisplayed = true;
+          updateDisplay();
+        } catch {
+          currentInputRaw = "Error";
+          expression = "";
+          resultDisplayed = true;
+          updateDisplay();
+        }
+      };
+
+      const handleButtonClick = (btnText) => {
+        if (btnText === "AC") {
+          expression = "";
+          currentInputRaw = "0";
+          resultDisplayed = false;
+          updateDisplay();
+          return;
+        }
+
+        if (btnText === "⌫") {
+          if (!resultDisplayed && currentInputRaw.length > 1) {
+            currentInputRaw = currentInputRaw.slice(0, -1);
+            if (currentInputRaw === "" || currentInputRaw === "-") {
+              currentInputRaw = "0";
+            }
+          } else {
+            currentInputRaw = "0";
+          }
+          updateDisplay();
+          return;
+        }
+
+        if (btnText === "+/-") {
+          if (currentInputRaw !== "0") {
+            currentInputRaw = currentInputRaw.startsWith("-") 
+              ? currentInputRaw.slice(1) 
+              : "-" + currentInputRaw;
+            updateDisplay();
+          }
+          return;
+        }
+
+        if (btnText === "%") {
+          let num = parseFloat(currentInputRaw);
+          if (!isNaN(num)) {
+            num = num / 100;
+            currentInputRaw = num.toString();
+          }
+          updateDisplay();
+          return;
+        }
+
+        if (btnText === "=") {
+          if (expression || currentInputRaw) {
+            expression += currentInputRaw;
+            evaluateExpression();
+          }
+          return;
+        }
+
+        const operators = ["+", "-", "×", "÷"];
+
+        if (operators.includes(btnText)) {
+          if (resultDisplayed) {
+            expression = currentInputRaw + btnText;
+            resultDisplayed = false;
+          } else {
+            expression += currentInputRaw + btnText;
+          }
+          currentInputRaw = "0";
+          updateDisplay();
+          return;
+        }
+
+        // Handle numbers and decimal point
+        if (btnText === "." && currentInputRaw.includes(".")) return;
+
+        if (resultDisplayed) {
+          currentInputRaw = btnText === "." ? "0." : btnText;
+          resultDisplayed = false;
+        } else {
+          if (currentInputRaw === "0" && btnText !== ".") {
+            currentInputRaw = btnText;
+          } else {
+            currentInputRaw += btnText;
+          }
+        }
+        updateDisplay();
+      };
+
+      buttons.forEach(button => {
+        button.addEventListener("click", () => {
+          const btnText = button.textContent.trim();
+          handleButtonClick(btnText);
+        });
+      });
+
+      updateDisplay();
+    });
+  </script>
+</body>
+</html>
+
+```
